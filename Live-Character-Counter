@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Interactive Character Counter</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: linear-gradient(to right, purple, #66a6ff);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      margin: 0;
+    }
+    .container {
+      background: light blueviolet;
+      padding: 30px;
+      border-radius: 15px;
+      box-shadow: 0 6px 15px rgba(0,0,0,0.25);
+      width: 520px;
+      text-align: center;
+      transition: transform 0.3s ease;
+      border: 4px solid transparent; /* base border */
+      background-clip: padding-box, border-box;
+      background-origin: border-box;
+      background-image: 
+        linear-gradient( blueviolet,  blueviolet), /* inner background */
+        linear-gradient(45deg, #66a6ff, #89f7fe); /* gradient border */
+    }
+    .container:hover {
+      transform: scale(1.02);
+    }
+    h3 {
+      margin-bottom: 20px;
+      color: #333;
+      font-size: 28px;
+    }
+    textarea {
+      width: 90%;
+      height: 150px;
+      padding: 12px;
+      font-size: 16px;
+      border: 2px solid #66a6ff;
+      border-radius: 10px;
+      resize: none;
+      display: block;
+      margin: 0 auto;
+      transition: border 0.3s, box-shadow 0.3s;
+    }
+    textarea:focus {
+      border-color: #4facfe;
+      box-shadow: 0 0 8px rgba(79,172,254,0.7);
+      outline: none;
+    }
+    .counter {
+      margin-top: 15px;
+      font-weight: bold;
+      font-size: 18px;
+      color: #333;
+    }
+    .limit-reached {
+      color: red;
+    }
+    .emoji {
+      font-size: 28px;
+      margin-top: 8px;
+      transition: transform 0.2s;
+    }
+    .emoji.animate {
+      transform: scale(1.3);
+    }
+    /* Progress bar */
+    .progress-container {
+      width: 90%;
+      height: 14px;
+      background: #e0e0e0;
+      border-radius: 8px;
+      margin: 18px auto 0;
+      overflow: hidden;
+    }
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: green;
+      transition: width 0.25s ease-in-out, background 0.3s ease;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h3>✨ Live Character Counter ✨</h3>
+    <textarea id="textInput" placeholder="Start typing..."></textarea>
+    <div class="counter">
+      Characters left: <span id="remainingCount">100</span> | Words: <span id="wordCount">0</span>
+    </div>
+    
+    <div class="progress-container">
+      <div class="progress-bar" id="progressBar"></div>
+    </div>
+  </div>
+
+  <script>
+    const textInput = document.getElementById("textInput");
+    const remainingCount = document.getElementById("remainingCount");
+    const wordCount = document.getElementById("wordCount");
+    const emoji = document.getElementById("emoji");
+    const progressBar = document.getElementById("progressBar");
+    const maxLimit = 100;
+
+    textInput.addEventListener("input", function() {
+      let currentLength = textInput.value.length;
+
+      // Restrict extra characters
+      if (currentLength > maxLimit) {
+        textInput.value = textInput.value.substring(0, maxLimit);
+        currentLength = maxLimit;
+      }
+
+      // Update remaining count
+      const remaining = maxLimit - currentLength;
+      remainingCount.textContent = remaining;
+
+      // Word count
+      const words = textInput.value.trim().split(/\s+/).filter(w => w.length > 0);
+      wordCount.textContent = words.length;
+
+      // Add red warning if limit reached
+      if (remaining === 0) {
+        remainingCount.classList.add("limit-reached");
+      } else {
+        remainingCount.classList.remove("limit-reached");
+      }
+
+      // Update progress bar
+      const percent = (currentLength / maxLimit) * 100;
+      progressBar.style.width = percent + "%";
+
+      // Change color based on percentage
+      if (percent < 60) {
+        progressBar.style.background = "green";
+      } else if (percent < 90) {
+        progressBar.style.background = "orange";
+      } else {
+        progressBar.style.background = "red";
+      }
+    });
+  </script>
+</body>
+</html>
